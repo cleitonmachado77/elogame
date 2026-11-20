@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATEGORIES, DEFAULT_MATERIALS, sampleMaterials, summarize, upgradeCatalog, youtubeId } from '../domain.mjs';
+import { CATEGORIES, DEFAULT_MATERIALS, MATERIAL_CLASSES, sampleMaterials, summarize, upgradeCatalog, youtubeId } from '../domain.mjs';
 
 test('sorteio contém 10 itens distintos do catálogo sem alterá-lo', () => {
   const before = DEFAULT_MATERIALS.map((item) => item.id);
@@ -14,7 +14,8 @@ test('sorteio contém 10 itens distintos do catálogo sem alterá-lo', () => {
 test('catálogo inicial inclui as cinco categorias sem fatores inventados', () => {
   assert.equal(DEFAULT_MATERIALS.length, 25);
   assert.deepEqual(new Set(DEFAULT_MATERIALS.map((item) => item.category)), new Set(CATEGORIES.map((item) => item.id)));
-  assert.ok(DEFAULT_MATERIALS.every((item) => item.weight > 0 && Object.keys(item.impacts).length === 0));
+  assert.ok(DEFAULT_MATERIALS.every((item) =>
+    item.weight > 0 && MATERIAL_CLASSES.some((type) => type.id === item.materialClass)));
 });
 
 test('atualiza catálogo antigo sem substituir edições nem reintroduzir itens removidos', () => {
@@ -35,21 +36,37 @@ test('atualiza catálogo antigo sem substituir edições nem reintroduzir itens 
   assert.strictEqual(upgradeCatalog(afterDeletion), afterDeletion);
 });
 
-test('projeção anual contabiliza apenas acertos e informa cobertura dos fatores', () => {
-  const first = { category: 'glass', weight: 50, impacts: { carbon: 0.02, water: 0 }, source: 'Estudo A' };
-  const second = { category: 'organic', weight: 100, impacts: {}, source: '' };
-  const wrong = { category: 'electronics', weight: 200, impacts: { carbon: 10 }, source: 'Estudo B' };
+test('projeção anual usa peso, fatores por classe e informa cobertura', () => {
+  const first = { category: 'glass', materialClass: 'glass', weight: 50 };
+  const second = { category: 'organic', materialClass: 'organic', weight: 100 };
+  const wrong = { category: 'electronics', materialClass: 'electronics', weight: 200 };
+  const impactFactors = {
+    glass: { factors: { carbon: 0.4, water: 0 }, source: 'Estudo A' },
+    electronics: { factors: { carbon: 10 }, source: 'Estudo B' },
+  };
   const result = summarize([
     { material: first, selected: 'glass' },
     { material: second, selected: 'organic' },
     { material: wrong, selected: 'waste' },
-  ]);
+  ], impactFactors);
   assert.equal(result.correct, 2);
   assert.equal(result.total, 3);
   assert.equal(result.annualKg, 54.75);
-  assert.deepEqual(result.impacts.carbon, { value: 7.3, count: 1, sources: ['Estudo A'] });
+  assert.equal(result.impacts.carbon.count, 1);
+  assert.ok(Math.abs(result.impacts.carbon.value - 7.3) < 1e-12);
+  assert.deepEqual(result.impacts.carbon.sources, ['Estudo A']);
   assert.deepEqual(result.impacts.water, { value: 0, count: 1, sources: ['Estudo A'] });
   assert.equal(result.impacts.energy, undefined);
+});
+
+test('migra produtos existentes para classes sem inventar fatores', () => {
+  const old = DEFAULT_MATERIALS.slice(0, 2).map(({ materialClass, ...item }) => ({ ...item, impacts: {}, source: '' }));
+  old.push(...DEFAULT_MATERIALS.slice(2, 20).map(({ materialClass, ...item }) => item));
+  const upgraded = upgradeCatalog({ materials: old, video: '', catalogVersion: 2 });
+  assert.equal(upgraded.catalogVersion, 3);
+  assert.equal(upgraded.materials[0].materialClass, 'plastic');
+  assert.equal(upgraded.materials[1].materialClass, 'aluminum');
+  assert.deepEqual(upgraded.impactFactors, {});
 });
 
 test('sem acertos não apresenta impactos estimados', () => {

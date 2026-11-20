@@ -17,12 +17,33 @@
   </header>
 
   <main>
-    <section id="welcome" class="welcome screen">
+    <section id="welcome" class="selector screen">
+      <div class="selector-copy">
+        <div class="eyebrow"><span>✦</span> UM FUTURO MELHOR COMEÇA COM UMA ESCOLHA</div>
+        <h1>Escolha como você quer<br><em>transformar o amanhã.</em></h1>
+        <p>Brinque, aprenda e descubra como pequenas decisões afetam o planeta e a vida de quem produz nossos alimentos.</p>
+      </div>
+      <div class="game-choices">
+        <button class="game-choice separation-choice" id="choose-separation">
+          <span class="choice-icon">♻</span>
+          <span class="choice-copy"><small>SEPARAÇÃO DE RESÍDUOS</small><strong>Vamos separar</strong><span>Encontre o destino correto de 10 materiais.</span></span>
+          <span class="choice-arrow">→</span>
+        </button>
+        <button class="game-choice family-choice" id="choose-family">
+          <span class="choice-icon">🧺</span>
+          <span class="choice-copy"><small>AGRICULTURA FAMILIAR</small><strong>Vamos comprar</strong><span>Monte a feira da Dona Rosa sem estourar o orçamento.</span></span>
+          <span class="choice-arrow">→</span>
+        </button>
+      </div>
+      <div class="selector-note"><span>◷ &nbsp;Partidas de 2 a 3 minutos</span><span>✳ &nbsp;Feitas para aprender tocando</span></div>
+    </section>
+
+    <section id="separation-home" class="welcome screen" hidden>
       <div class="hero-copy">
         <div class="eyebrow"><span>✦</span> UM JOGO PARA UM FUTURO MELHOR</div>
         <h1>Pequenas escolhas.<br><em>Grande impacto.</em></h1>
         <p>O que você faz com o seu lixo pode transformar o amanhã. Vamos descobrir o destino certo de cada material?</p>
-        <button class="primary-button" id="start-game">Vamos jogar <span>→</span></button>
+        <button class="primary-button" id="start-game">Vamos separar <span>→</span></button>
         <div class="hero-meta"><span>◷ &nbsp;2 min de diversão</span><span>✳ &nbsp;10 itens para separar</span></div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -55,6 +76,45 @@
     </section>
 
     <section id="results" class="screen" hidden></section>
+
+    <section id="family-home" class="welcome family-welcome screen" hidden>
+      <div class="hero-copy">
+        <div class="eyebrow"><span>✦</span> DO CAMPO PARA A SUA ESCOLHA</div>
+        <h1>Compre com cuidado.<br><em>Colha bons impactos.</em></h1>
+        <p>Ajude a Dona Rosa a montar a feira da semana escolhendo onde comprar cada produto sem estourar o orçamento.</p>
+        <button class="primary-button" id="start-family-game">Vamos comprar <span>→</span></button>
+        <div class="hero-meta"><span>◷ &nbsp;3 min de diversão</span><span>🧺 &nbsp;10 produtos para escolher</span></div>
+      </div>
+      <div class="family-hero-art" aria-hidden="true">
+        <div class="basket-art">🧺</div>
+        <span>🥬</span><span>🍅</span><span>🥖</span><span>🍊</span><span>🧀</span>
+        <strong>DONA ROSA CONTA COM VOCÊ <b>♥</b></strong>
+      </div>
+      <div class="welcome-bottom"><span>COMO FUNCIONA</span><div><b>01</b> Veja os produtos <i>→</i> <b>02</b> Escolha o canal <i>→</i> <b>03</b> Feche a cesta</div></div>
+    </section>
+
+    <section id="family-game" class="family-game-screen screen" hidden>
+      <div class="family-game-top">
+        <div><div class="eyebrow"><span>✦</span> A FEIRA DA DONA ROSA</div><h1>Escolha com propósito<span class="heading-dot">.</span></h1></div>
+        <button class="secondary-button" id="restart-family-game">↻ Novo jogo</button>
+      </div>
+      <div class="basket-status">
+        <div><span>SALDO DA COMPRA</span><strong id="farm-balance"></strong><small id="farm-budget"></small></div>
+        <div><span>SUA CESTA</span><strong id="farm-count"></strong><small id="farm-reserve"></small></div>
+      </div>
+      <div class="family-panel">
+        <div class="panel-heading"><div><span class="step-number">01</span><h2>Produtos da semana <small id="farm-selection-label">toque em um produto</small></h2></div><span class="panel-label">SUA LISTA</span></div>
+        <div id="farm-products" class="farm-products-grid"></div>
+      </div>
+      <div class="family-offers-panel">
+        <div class="panel-heading"><div><span class="step-number coral">02</span><h2>Onde comprar? <small>compare preço e impacto</small></h2></div></div>
+        <div id="farm-offers" class="farm-offers"></div>
+      </div>
+      <div class="family-game-actions"><p id="farm-finish-message" role="status"></p><button class="primary-button" id="finish-family-game" disabled>Fechar a compra →</button></div>
+      <p class="local-note">ⓘ &nbsp;Preço, percentual e distância do catálogo inicial são ilustrativos e devem ser substituídos por fontes locais.</p>
+    </section>
+
+    <section id="family-results" class="screen" hidden></section>
   </main>
   <footer><span>♻ &nbsp;Uma escolha de cada vez, um mundo melhor.</span><span>FEITO PARA APRENDER E TRANSFORMAR <b>✳</b></span></footer>
 
@@ -75,6 +135,13 @@
         <h3>Vídeo ao final</h3>
         <form id="video-form" class="video-form"><label for="video-url">Link do YouTube <span>(opcional)</span></label><div><input id="video-url" type="url" placeholder="https://www.youtube.com/watch?v=..."><button class="secondary-button">Salvar vídeo</button></div></form>
       </div>
+      <form id="impact-factor-form" class="settings-card factor-settings">
+        <div class="factor-heading">
+          <div><h3>Fatores de impacto por classe de material</h3><p>Valores por kg efetivamente reciclado. Use uma fonte consistente e descreva o cenário; classes sem fator não geram indicador.</p></div>
+          <button class="secondary-button" type="submit">Salvar fatores</button>
+        </div>
+        <div id="impact-factor-list"></div>
+      </form>
       <div class="admin-grid">
         <div>
           <div class="admin-list-heading"><h3>Catálogo <span id="catalog-count"></span></h3><button class="text-button" id="new-material">+ Novo material</button></div>
@@ -84,14 +151,12 @@
           <h3 id="form-title">Novo material</h3>
           <label for="material-name">Nome</label><input id="material-name" required maxlength="60">
           <label for="material-category">Recipiente correto</label><select id="material-category" required></select>
+          <label for="material-class">Classe de material <span>(usada no cálculo dos impactos)</span></label><select id="material-class" required></select>
           <label for="material-weight">Peso aproximado por unidade (g)</label><input id="material-weight" type="number" min="0.01" max="100000" step="any" required>
           <label for="material-icon">Ícone ou emoji <span>(usado quando não houver imagem)</span></label><input id="material-icon" maxlength="12" placeholder="♻">
           <label for="material-image">Imagem local <span>(opcional, até 200 KB)</span></label><input id="material-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
           <label class="checkbox-label"><input id="remove-image" type="checkbox"> Remover imagem atual</label>
           <label for="material-explanation">Explicação do descarte</label><textarea id="material-explanation" required maxlength="300" rows="2"></textarea>
-          <div class="form-divider"><strong>Impactos potenciais por unidade</strong><small>Opcionais. Cadastre apenas valores fundamentados; informe a fonte e o cenário de comparação.</small></div>
-          <div class="impact-inputs"><div><label for="impact-carbon">CO₂e evitado (kg)</label><input id="impact-carbon" type="number" min="0" max="1000000" step="any"></div><div><label for="impact-energy">Energia (kWh)</label><input id="impact-energy" type="number" min="0" max="1000000" step="any"></div><div><label for="impact-water">Água (L)</label><input id="impact-water" type="number" min="0" max="1000000" step="any"></div></div>
-          <label for="material-source">Fonte e cenário <span>(obrigatório se houver impacto)</span></label><textarea id="material-source" maxlength="500" rows="2" placeholder="Ex.: estudo, link e comparação utilizada"></textarea>
           <div class="form-actions"><button class="primary-button" type="submit">Salvar material →</button><button type="button" class="text-button" id="cancel-edit">Limpar</button></div>
         </form>
       </div>
@@ -102,6 +167,11 @@
     <h2 id="restart-title">Reiniciar o jogo?</h2>
     <p>A partida atual será descartada e dez objetos serão sorteados novamente.</p>
     <div class="restart-actions"><button class="secondary-button" id="cancel-restart">Continuar jogando</button><button class="primary-button" id="confirm-restart">Sim, reiniciar</button></div>
+  </dialog>
+  <dialog id="new-family-dialog" aria-labelledby="new-family-title">
+    <h2 id="new-family-title">Começar uma nova partida?</h2>
+    <p>A cesta atual será descartada e dez novos produtos serão sorteados.</p>
+    <div class="restart-actions"><button class="secondary-button" id="cancel-new-family">Voltar à cesta</button><button class="primary-button" id="confirm-new-family">Sim, nova partida</button></div>
   </dialog>
   <dialog id="detail-dialog" aria-labelledby="detail-title">
     <div class="dialog-heading"><div><div class="eyebrow" id="detail-label"></div><h2 id="detail-title"></h2></div><button class="close-button" id="close-detail" aria-label="Fechar">×</button></div>
